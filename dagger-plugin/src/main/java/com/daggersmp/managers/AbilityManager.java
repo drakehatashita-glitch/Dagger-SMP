@@ -664,16 +664,34 @@ public class AbilityManager {
 
     private void strengthAbility1(Player p) {
         p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, this.cfgTicks("daggers.strength.ability1.duration-seconds", 3.0), this.cfgI("daggers.strength.ability1.amplifier", 2)));
+        Location sLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.ANGRY_VILLAGER, sLoc, 12, 0.4, 0.6, 0.4, 0.0);
+        p.getWorld().spawnParticle(Particle.CRIT, sLoc, 40, 0.5, 0.8, 0.5, 0.4);
+        p.getWorld().spawnParticle(Particle.DUST, sLoc, 30, 0.5, 0.8, 0.5, (Object) new Particle.DustOptions(Color.fromRGB(220, 30, 30), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_RAVAGER_ROAR, 1.0f, 1.2f);
+        p.getWorld().playSound(p.getLocation(), Sound.ITEM_TOTEM_USE, 0.6f, 1.4f);
         p.sendMessage("\u00a7cStrength activated!");
     }
 
     private void strengthAbility2(Player p) {
         p.setMetadata("dagger_strength_armor_break", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)true));
+        Location sLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.CRIT, sLoc, 30, 0.4, 0.6, 0.4, 0.4);
+        p.getWorld().spawnParticle(Particle.ITEM, sLoc, 25, 0.4, 0.6, 0.4, 0.05, (Object) new ItemStack(Material.IRON_INGOT));
+        p.getWorld().spawnParticle(Particle.DUST, sLoc, 20, 0.4, 0.6, 0.4, (Object) new Particle.DustOptions(Color.fromRGB(180, 30, 30), 1.4f));
+        p.getWorld().playSound(p.getLocation(), Sound.ITEM_TRIDENT_HIT, 1.2f, 0.8f);
+        p.getWorld().playSound(p.getLocation(), Sound.ITEM_ARMOR_EQUIP_IRON, 1.0f, 0.7f);
         p.sendMessage("\u00a7cNext hit on a player will damage their armor durability!");
     }
 
     private void speedAbility1(Player p) {
         p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, this.cfgTicks("daggers.speed.ability1.duration-seconds", 7.0), this.cfgI("daggers.speed.ability1.amplifier", 4)));
+        Location sLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.SWEEP_ATTACK, sLoc, 6, 0.6, 0.6, 0.6, 0.0);
+        p.getWorld().spawnParticle(Particle.CLOUD, p.getLocation(), 30, 0.5, 0.1, 0.5, 0.05);
+        p.getWorld().spawnParticle(Particle.DUST, sLoc, 35, 0.5, 0.8, 0.5, (Object) new Particle.DustOptions(Color.fromRGB(120, 220, 240), 1.4f));
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_HORSE_GALLOP, 1.2f, 1.4f);
+        p.getWorld().playSound(p.getLocation(), Sound.ITEM_TRIDENT_THROW, 0.8f, 1.6f);
         p.sendMessage("\u00a7bSpeed activated!");
     }
 
@@ -691,6 +709,12 @@ public class AbilityManager {
         double mult = this.cfgD("daggers.speed.ability2.attack-speed-bonus", 0.5);
         attr.addModifier(new AttributeModifier(SPEED_AS_KEY, base * mult, AttributeModifier.Operation.ADD_NUMBER));
         long ticks = this.cfgTicks("daggers.speed.ability2.duration-seconds", 7.0);
+        Location sLoc2 = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.ENCHANTED_HIT, sLoc2, 30, 0.5, 0.7, 0.5, 0.4);
+        p.getWorld().spawnParticle(Particle.SWEEP_ATTACK, sLoc2, 8, 0.6, 0.6, 0.6, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, sLoc2, 30, 0.5, 0.7, 0.5, (Object) new Particle.DustOptions(Color.fromRGB(80, 200, 220), 1.4f));
+        p.getWorld().playSound(p.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_1, 1.2f, 1.6f);
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0f, 1.8f);
         p.sendMessage("\u00a7b+" + (int)(mult * 100.0) + "% attack speed for " + ticks / 20L + "s!");
         new BukkitRunnable(){
 
@@ -712,6 +736,12 @@ public class AbilityManager {
         p.setVelocity(new Vector(dir.getX(), Math.max(0.4, p.getVelocity().getY()), dir.getZ()));
         this.windFallDamageImmune.add(p.getUniqueId());
         p.playSound(p.getLocation(), Sound.ENTITY_BREEZE_SHOOT, 1.0f, 1.5f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_BREEZE_WIND_BURST, 1.4f, 1.2f);
+        Location wLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.CLOUD, wLoc, 60, 0.6, 0.5, 0.6, 0.1);
+        p.getWorld().spawnParticle(Particle.SWEEP_ATTACK, wLoc, 6, 0.4, 0.4, 0.4, 0.0);
+        p.getWorld().spawnParticle(Particle.GUST, wLoc, 8, 0.4, 0.4, 0.4, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, wLoc, 30, 0.5, 0.6, 0.5, (Object) new Particle.DustOptions(Color.WHITE, 1.4f));
         p.sendMessage("\u00a7fWind dash!");
         new BukkitRunnable(){
 
@@ -727,6 +757,12 @@ public class AbilityManager {
         Vector dir = p.getLocation().getDirection();
         p.setVelocity(new Vector(dir.getX() * 0.6, upward, dir.getZ() * 0.6));
         p.playSound(p.getLocation(), Sound.ENTITY_WITHER_SHOOT, 1.0f, 1.5f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_BREEZE_JUMP, 1.4f, 1.0f);
+        Location wLoc = p.getLocation().add(0.0, 0.5, 0.0);
+        p.getWorld().spawnParticle(Particle.CLOUD, wLoc, 80, 0.6, 0.2, 0.6, 0.2);
+        p.getWorld().spawnParticle(Particle.GUST_EMITTER_LARGE, wLoc, 1, 0.0, 0.0, 0.0, 0.0);
+        p.getWorld().spawnParticle(Particle.SWEEP_ATTACK, wLoc, 8, 0.5, 0.3, 0.5, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, wLoc, 30, 0.5, 0.4, 0.5, (Object) new Particle.DustOptions(Color.fromRGB(220, 235, 255), 1.6f));
         p.sendMessage("\u00a7fLeap! Shockwave on landing.");
         final UUID uuid = p.getUniqueId();
         new BukkitRunnable(){
@@ -773,6 +809,11 @@ public class AbilityManager {
         int hits = 0;
         UUID uuid = p.getUniqueId();
         Map sources = this.lifeStealActiveBonus.computeIfAbsent(uuid, k -> new HashMap());
+        Location lLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.HEART, lLoc, 24, 0.6, 0.8, 0.6, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, lLoc, 30, 0.6, 0.8, 0.6, (Object) new Particle.DustOptions(Color.fromRGB(255, 60, 100), 1.4f));
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.2f, 0.7f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.4f);
         for (Entity e : p.getNearbyEntities(radius, radius, radius)) {
             if (!(e instanceof Player)) continue;
             Player tp = (Player)e;
@@ -803,10 +844,18 @@ public class AbilityManager {
         int dur = this.cfgTicks("daggers.life.ability2.duration-seconds", 5.0);
         int amp = this.cfgI("daggers.life.ability2.regen-amplifier", 1);
         double radius = this.cfgD("daggers.life.ability2.radius", 10.0);
+        Location lLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.HEART, lLoc, 30, radius * 0.5, 1.0, radius * 0.5, 0.0);
+        p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, lLoc, 40, radius * 0.5, 1.0, radius * 0.5, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, lLoc, 60, radius * 0.5, 1.0, radius * 0.5, (Object) new Particle.DustOptions(Color.fromRGB(120, 255, 140), 1.4f));
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.2f, 1.4f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.6f);
         for (Entity e : p.getNearbyEntities(radius, radius, radius)) {
             Player ally;
             if (!(e instanceof Player) || (ally = (Player)e) == p || !this.plugin.getTrustManager().isTrusted(p.getUniqueId(), ally.getUniqueId())) continue;
             ally.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, dur, amp));
+            ally.getWorld().spawnParticle(Particle.HEART, ally.getLocation().add(0.0, 1.5, 0.0), 12, 0.3, 0.4, 0.3, 0.0);
+            ally.getWorld().playSound(ally.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.6f);
             ally.sendMessage("\u00a7a" + p.getName() + " granted you Regen " + (amp + 1) + "!");
         }
         p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, dur, amp));
@@ -815,6 +864,12 @@ public class AbilityManager {
 
     private void crimsonAbility1(Player p) {
         p.setMetadata("dagger_crimson_wither_next", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)true));
+        Location cLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.SMOKE, cLoc, 30, 0.4, 0.6, 0.4, 0.05);
+        p.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, cLoc, 25, 0.4, 0.6, 0.4, 0.02);
+        p.getWorld().spawnParticle(Particle.DUST, cLoc, 30, 0.4, 0.6, 0.4, (Object) new Particle.DustOptions(Color.fromRGB(40, 40, 40), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_WITHER_AMBIENT, 1.0f, 1.6f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_BLAZE_SHOOT, 1.0f, 0.7f);
         p.sendMessage("\u00a74Next hit will inflict Wither!");
     }
 
@@ -827,6 +882,13 @@ public class AbilityManager {
         fb.setYield((float)this.cfgD("daggers.crimson.ability2.explosion-power", 2.0));
         fb.setMetadata("dagger_crimson_pierce_fireres", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)p.getUniqueId().toString()));
         fb.setMetadata("dagger_crimson_damage", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)this.cfgD("daggers.crimson.ability2.damage", 6.0)));
+        Location cLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.FLAME, cLoc, 40, 0.4, 0.6, 0.4, 0.05);
+        p.getWorld().spawnParticle(Particle.LAVA, cLoc, 10, 0.3, 0.4, 0.3, 0.0);
+        p.getWorld().spawnParticle(Particle.LARGE_SMOKE, cLoc, 20, 0.4, 0.6, 0.4, 0.02);
+        p.getWorld().spawnParticle(Particle.DUST, cLoc, 30, 0.4, 0.6, 0.4, (Object) new Particle.DustOptions(Color.fromRGB(220, 30, 0), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_GHAST_SHOOT, 1.4f, 1.2f);
+        p.getWorld().playSound(p.getLocation(), Sound.ITEM_FIRECHARGE_USE, 1.2f, 0.8f);
         p.sendMessage("\u00a74Fireball launched!");
     }
 
@@ -835,12 +897,20 @@ public class AbilityManager {
         int dur = this.cfgTicks("daggers.darkness.ability1.duration-seconds", 5.0);
         int slow = this.cfgI("daggers.darkness.ability1.slowness-amplifier", 2);
         int dark = this.cfgI("daggers.darkness.ability1.darkness-amplifier", 0);
+        Location dLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.SCULK_SOUL, dLoc, 60, radius * 0.5, 1.0, radius * 0.5, 0.05);
+        p.getWorld().spawnParticle(Particle.SQUID_INK, dLoc, 80, radius * 0.5, 1.0, radius * 0.5, 0.1);
+        p.getWorld().spawnParticle(Particle.SMOKE, dLoc, 60, radius * 0.5, 1.0, radius * 0.5, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, dLoc, 50, radius * 0.5, 1.0, radius * 0.5, (Object) new Particle.DustOptions(Color.fromRGB(20, 20, 30), 1.8f));
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_WARDEN_HEARTBEAT, 1.6f, 0.6f);
+        p.getWorld().playSound(p.getLocation(), Sound.PARTICLE_SOUL_ESCAPE, 1.2f, 0.7f);
         for (Entity e : p.getNearbyEntities(radius, radius, radius)) {
             if (!(e instanceof Player)) continue;
             Player tp = (Player)e;
             if (this.isTrustedEntity(p, e)) continue;
             tp.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, dur, slow));
             tp.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, dur, dark));
+            tp.getWorld().spawnParticle(Particle.SQUID_INK, tp.getLocation().add(0.0, 1.0, 0.0), 24, 0.4, 0.6, 0.4, 0.05);
         }
         p.sendMessage("\u00a78Darkness erupts around you!");
     }
@@ -880,10 +950,17 @@ public class AbilityManager {
         double radius = this.cfgD("daggers.hack.ability1.reveal-radius", 50.0);
         int dur = this.cfgTicks("daggers.hack.ability1.glow-duration-seconds", 30.0);
         int count = 0;
+        Location hLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.END_ROD, hLoc, 60, 0.6, 1.0, 0.6, 0.05);
+        p.getWorld().spawnParticle(Particle.GLOW, hLoc, 80, 0.8, 1.0, 0.8, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, hLoc, 40, 0.6, 0.8, 0.6, (Object) new Particle.DustOptions(Color.fromRGB(0, 220, 120), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.4f, 1.6f);
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_SCULK_SENSOR_CLICKING, 1.0f, 1.8f);
         for (Entity e : p.getNearbyEntities(radius, radius, radius)) {
             if (!(e instanceof LivingEntity)) continue;
             LivingEntity le = (LivingEntity)e;
             le.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, dur, 0));
+            le.getWorld().spawnParticle(Particle.GLOW, le.getLocation().add(0.0, 1.0, 0.0), 12, 0.3, 0.5, 0.3, 0.0);
             ++count;
         }
         p.sendMessage("\u00a72Revealed " + count + " entities (glowing for " + dur / 20 + "s)!");
@@ -909,6 +986,12 @@ public class AbilityManager {
             breach.addModifier(new AttributeModifier(key2, bonus, AttributeModifier.Operation.ADD_NUMBER));
         }
         p.setMetadata("dagger_hack_hitbox", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)true));
+        Location hLoc2 = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.ENCHANT, hLoc2, 80, 1.0, 1.2, 1.0, 1.0);
+        p.getWorld().spawnParticle(Particle.END_ROD, hLoc2, 30, 0.6, 0.8, 0.6, 0.05);
+        p.getWorld().spawnParticle(Particle.DUST, hLoc2, 40, 0.6, 0.8, 0.6, (Object) new Particle.DustOptions(Color.fromRGB(0, 200, 80), 1.4f));
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 1.2f, 1.6f);
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.0f, 1.4f);
         p.sendMessage("\u00a72Hack reach +" + bonus + " for " + ticks / 20L + "s!");
         new BukkitRunnable(){
             public void run() {
@@ -968,12 +1051,20 @@ public class AbilityManager {
     private void frostAbility2(Player p) {
         int ticks = this.cfgTicks("daggers.frost.ability2.debuff-duration-seconds", 5.0);
         double radius = this.cfgD("daggers.frost.ability2.radius", 5.0);
+        Location fLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.SNOWFLAKE, fLoc, 80, radius * 0.5, 1.0, radius * 0.5, 0.05);
+        p.getWorld().spawnParticle(Particle.ITEM_SNOWBALL, fLoc, 40, radius * 0.5, 0.8, radius * 0.5, 0.1);
+        p.getWorld().spawnParticle(Particle.DUST, fLoc, 50, radius * 0.5, 1.0, radius * 0.5, (Object) new Particle.DustOptions(Color.fromRGB(140, 220, 255), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_GLASS_BREAK, 1.4f, 1.4f);
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_POWDER_SNOW_FALL, 1.2f, 0.7f);
         for (Entity e : p.getNearbyEntities(radius, radius, radius)) {
             if (!(e instanceof Player)) continue;
             Player tp = (Player)e;
             if (this.isTrustedEntity(p, e)) continue;
             tp.setFreezeTicks(ticks);
             tp.setMetadata("dagger_frost_debuff", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)true));
+            tp.getWorld().spawnParticle(Particle.SNOWFLAKE, tp.getLocation().add(0.0, 1.0, 0.0), 24, 0.4, 0.6, 0.4, 0.0);
+            tp.getWorld().playSound(tp.getLocation(), Sound.BLOCK_POWDER_SNOW_HIT, 1.0f, 1.2f);
             final Player ftp = tp;
             new BukkitRunnable(){
 
@@ -989,6 +1080,12 @@ public class AbilityManager {
 
     private void mafiaAbility1(Player p) {
         p.setMetadata("dagger_mafia_next_hit", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)true));
+        Location mLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.SMOKE, mLoc, 30, 0.4, 0.6, 0.4, 0.05);
+        p.getWorld().spawnParticle(Particle.WITCH, mLoc, 30, 0.4, 0.6, 0.4, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, mLoc, 30, 0.4, 0.6, 0.4, (Object) new Particle.DustOptions(Color.fromRGB(180, 130, 30), 1.4f));
+        p.getWorld().playSound(p.getLocation(), Sound.ITEM_CROSSBOW_LOADING_START, 1.2f, 1.0f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.8f, 0.6f);
         p.sendMessage("\u00a76Next hit applies poison, weakness, hunger!");
     }
 
@@ -1003,6 +1100,8 @@ public class AbilityManager {
         HashSet<Vindicator> vinds = new HashSet<Vindicator>();
         int count = this.cfgI("daggers.mafia.ability2.vindicator-count", 4);
         String name = this.plugin.getConfig().getString("daggers.mafia.ability2.vindicator-name", "\u00a76Johnny");
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_EVOKER_PREPARE_SUMMON, 1.4f, 1.0f);
+        player.getWorld().spawnParticle(Particle.LARGE_SMOKE, player.getLocation().add(0.0, 1.0, 0.0), 40, 1.0, 0.6, 1.0, 0.05);
         for (int i = 0; i < count; ++i) {
             double angle = (double)i * (Math.PI * 2 / (double)count);
             Location spawnLoc = player.getLocation().add(Math.cos(angle) * 2.0, 0.0, Math.sin(angle) * 2.0);
@@ -1012,6 +1111,10 @@ public class AbilityManager {
             v.setMetadata("dagger_mafia_owner", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)uuid.toString()));
             v.setTarget(null);
             vinds.add(v);
+            spawnLoc.getWorld().spawnParticle(Particle.LARGE_SMOKE, spawnLoc.clone().add(0.0, 1.0, 0.0), 25, 0.4, 0.6, 0.4, 0.05);
+            spawnLoc.getWorld().spawnParticle(Particle.WITCH, spawnLoc.clone().add(0.0, 1.0, 0.0), 20, 0.4, 0.6, 0.4, 0.0);
+            spawnLoc.getWorld().spawnParticle(Particle.DUST, spawnLoc.clone().add(0.0, 1.0, 0.0), 20, 0.4, 0.6, 0.4, (Object) new Particle.DustOptions(Color.fromRGB(120, 90, 30), 1.4f));
+            spawnLoc.getWorld().playSound(spawnLoc, Sound.ENTITY_VINDICATOR_AMBIENT, 1.2f, 1.0f);
         }
         this.mafiaVindicators.put(uuid, new HashSet(vinds));
         player.sendMessage("\u00a76" + count + " " + name + "\u00a76s summoned \u2014 they only attack what you fight!");
@@ -1021,7 +1124,18 @@ public class AbilityManager {
         return this.mafiaVindicators.getOrDefault(uuid, Collections.emptySet());
     }
 
+    private void pirateAbility1Visuals(Player p) {
+        Location pLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.SPLASH, pLoc, 60, 0.6, 0.8, 0.6, 0.0);
+        p.getWorld().spawnParticle(Particle.BUBBLE_POP, pLoc, 30, 0.5, 0.6, 0.5, 0.05);
+        p.getWorld().spawnParticle(Particle.DRIPPING_WATER, pLoc, 25, 0.5, 0.8, 0.5, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, pLoc, 30, 0.5, 0.7, 0.5, (Object) new Particle.DustOptions(Color.fromRGB(60, 130, 220), 1.4f));
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_DOLPHIN_AMBIENT, 1.2f, 1.4f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_GENERIC_SPLASH, 1.0f, 1.2f);
+    }
+
     private void pirateAbility1(Player p) {
+        this.pirateAbility1Visuals(p);
         p.addPotionEffect(new PotionEffect(PotionEffectType.DOLPHINS_GRACE, this.cfgTicks("daggers.pirate.ability1.duration-seconds", 15.0), this.cfgI("daggers.pirate.ability1.amplifier", 0)));
         p.sendMessage("\u00a79Dolphin's Grace activated!");
     }
@@ -1072,6 +1186,10 @@ public class AbilityManager {
         }
         p.teleport(target);
         p.getWorld().spawnParticle(Particle.PORTAL, p.getLocation(), 90, 0.5, 1.0, 0.5, 0.5);
+        p.getWorld().spawnParticle(Particle.REVERSE_PORTAL, p.getLocation().add(0.0, 1.0, 0.0), 60, 0.5, 1.0, 0.5, 0.3);
+        p.getWorld().spawnParticle(Particle.DUST, p.getLocation().add(0.0, 1.0, 0.0), 40, 0.5, 0.8, 0.5, (Object) new Particle.DustOptions(Color.fromRGB(120, 0, 180), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.4f, 1.0f);
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_PORTAL_TRAVEL, 0.6f, 1.6f);
         p.sendMessage("\u00a75Phased through!");
     }
 
@@ -1087,6 +1205,13 @@ public class AbilityManager {
         p.setAllowFlight(true);
         p.setFlying(true);
         long returnSec = (long)this.cfgD("daggers.void.ability2.return-seconds", 300.0);
+        Location vLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.PORTAL, vLoc, 120, 0.6, 1.0, 0.6, 0.5);
+        p.getWorld().spawnParticle(Particle.REVERSE_PORTAL, vLoc, 80, 0.6, 1.0, 0.6, 0.3);
+        p.getWorld().spawnParticle(Particle.WITCH, vLoc, 40, 0.6, 1.0, 0.6, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, vLoc, 50, 0.6, 1.0, 0.6, (Object) new Particle.DustOptions(Color.fromRGB(140, 20, 200), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_END_PORTAL_FRAME_FILL, 1.4f, 1.4f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.7f);
         p.sendMessage("\u00a75Saved position. Use Ability 2 again within " + returnSec + "s to return.");
         new BukkitRunnable(){
 
@@ -1136,12 +1261,25 @@ public class AbilityManager {
         for (PotionEffectType t : chosen) {
             p.addPotionEffect(new PotionEffect(t, dur, amp));
         }
+        Location lkLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, lkLoc, 60, 0.6, 0.8, 0.6, 0.0);
+        p.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, lkLoc, 30, 0.5, 0.6, 0.5, 0.4);
+        p.getWorld().spawnParticle(Particle.FIREWORK, lkLoc, 30, 0.5, 0.8, 0.5, 0.1);
+        p.getWorld().spawnParticle(Particle.DUST, lkLoc, 40, 0.5, 0.7, 0.5, (Object) new Particle.DustOptions(Color.fromRGB(255, 230, 60), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.2f, 1.2f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.4f);
         p.sendMessage("\u00a7eLucky! " + chosen.size() + " random buffs applied.");
     }
 
     private void mirrorAbility1(final Player p) {
         long ticks = this.cfgTicks("daggers.mirror.ability1.full-reflect-duration-seconds", 10.0);
         p.setMetadata("dagger_mirror_full_reflect", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)true));
+        Location m1Loc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.END_ROD, m1Loc, 60, 0.6, 1.0, 0.6, 0.05);
+        p.getWorld().spawnParticle(Particle.ENCHANT, m1Loc, 60, 0.6, 1.0, 0.6, 1.0);
+        p.getWorld().spawnParticle(Particle.DUST, m1Loc, 50, 0.6, 1.0, 0.6, (Object) new Particle.DustOptions(Color.fromRGB(220, 230, 255), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.4f, 1.6f);
+        p.getWorld().playSound(p.getLocation(), Sound.ITEM_SHIELD_BLOCK, 1.0f, 1.6f);
         p.sendMessage("\u00a77Damage reflection active for " + ticks / 20L + "s (" + (int)(this.cfgD("daggers.mirror.ability1.reflect-percent", 0.25) * 100.0) + "% reflected)!");
         new BukkitRunnable(){
 
@@ -1171,8 +1309,16 @@ public class AbilityManager {
         }
         Location a = p.getLocation().clone();
         Location b = target.getLocation().clone();
+        a.getWorld().spawnParticle(Particle.PORTAL, a.clone().add(0.0, 1.0, 0.0), 60, 0.4, 1.0, 0.4, 0.4);
+        a.getWorld().spawnParticle(Particle.DUST, a.clone().add(0.0, 1.0, 0.0), 30, 0.4, 1.0, 0.4, (Object) new Particle.DustOptions(Color.fromRGB(220, 230, 255), 1.4f));
+        b.getWorld().spawnParticle(Particle.PORTAL, b.clone().add(0.0, 1.0, 0.0), 60, 0.4, 1.0, 0.4, 0.4);
+        b.getWorld().spawnParticle(Particle.DUST, b.clone().add(0.0, 1.0, 0.0), 30, 0.4, 1.0, 0.4, (Object) new Particle.DustOptions(Color.fromRGB(220, 230, 255), 1.4f));
+        p.getWorld().playSound(a, Sound.ENTITY_ENDERMAN_TELEPORT, 1.4f, 1.4f);
+        p.getWorld().playSound(b, Sound.ENTITY_ENDERMAN_TELEPORT, 1.4f, 1.4f);
         p.teleport(b);
         target.teleport(a);
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.6f);
+        target.getWorld().playSound(target.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.6f);
         p.sendMessage("\u00a77Swapped positions with " + target.getName() + "!");
         target.sendMessage("\u00a77You were swapped by " + p.getName() + "!");
     }
@@ -1197,6 +1343,7 @@ public class AbilityManager {
         }
         p.sendMessage("\u00a72Grappling!");
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_FISHING_BOBBER_THROW, 1.0f, 1.2f);
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_VINE_PLACE, 1.2f, 1.0f);
         new BukkitRunnable(){
             int ticks = 0;
 
@@ -1210,8 +1357,20 @@ public class AbilityManager {
                 Location dest = targetEnt != null ? targetEnt.getLocation().add(0.0, 0.5, 0.0) : targetLoc;
                 Vector to = dest.toVector().subtract(p.getLocation().toVector());
                 double dist = to.length();
+                Location pStart = p.getLocation().add(0.0, 1.2, 0.0);
+                Vector trailDir = to.clone().normalize();
+                int steps = (int) Math.min(40.0, dist / 0.5);
+                for (int s = 1; s < steps; s++) {
+                    Location pt = pStart.clone().add(trailDir.clone().multiply(s * 0.5));
+                    pt.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, pt, 1, 0.0, 0.0, 0.0, 0.0);
+                    pt.getWorld().spawnParticle(Particle.COMPOSTER, pt, 1, 0.0, 0.0, 0.0, 0.0);
+                    if (s % 4 == 0) {
+                        pt.getWorld().spawnParticle(Particle.DUST, pt, 1, 0.0, 0.0, 0.0, (Object) new Particle.DustOptions(Color.fromRGB(60, 160, 40), 1.2f));
+                    }
+                }
                 if (dist < 1.5) {
                     p.setVelocity(new Vector(0.0, 0.2, 0.0));
+                    p.getWorld().playSound(p.getLocation(), Sound.BLOCK_GRASS_BREAK, 1.2f, 1.4f);
                     p.sendMessage("\u00a72Grapple landed!");
                     this.cancel();
                     return;
@@ -1269,6 +1428,12 @@ public class AbilityManager {
 
     private void midasAbility1(Player p) {
         p.setMetadata("dagger_midas_next_hit", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)true));
+        Location mdLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.WAX_ON, mdLoc, 40, 0.4, 0.6, 0.4, 0.0);
+        p.getWorld().spawnParticle(Particle.GLOW, mdLoc, 30, 0.4, 0.6, 0.4, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, mdLoc, 40, 0.4, 0.6, 0.4, (Object) new Particle.DustOptions(Color.fromRGB(255, 200, 0), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.2f, 1.4f);
+        p.getWorld().playSound(p.getLocation(), Sound.ITEM_ARMOR_EQUIP_GOLD, 1.0f, 1.4f);
         p.sendMessage("\u00a76Midas's touch primed \u2014 next hit alters armor protection!");
     }
 
@@ -1363,11 +1528,23 @@ public class AbilityManager {
 
     private void toxicAbility2(Player p) {
         p.setMetadata("dagger_toxic_lethal", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)true));
+        Location txLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.SNEEZE, txLoc, 30, 0.4, 0.6, 0.4, 0.0);
+        p.getWorld().spawnParticle(Particle.ITEM_SLIME, txLoc, 30, 0.4, 0.6, 0.4, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, txLoc, 40, 0.4, 0.6, 0.4, (Object) new Particle.DustOptions(Color.fromRGB(80, 200, 60), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_WITCH_THROW, 1.4f, 0.7f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_SPIDER_AMBIENT, 1.0f, 0.8f);
         p.sendMessage("\u00a7aNext hit injects lethal poison!");
     }
 
     private void arachnidAbility1(Player p) {
         p.setMetadata("dagger_arachnid_next", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)true));
+        Location arLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.SQUID_INK, arLoc, 30, 0.4, 0.6, 0.4, 0.05);
+        p.getWorld().spawnParticle(Particle.SMOKE, arLoc, 30, 0.4, 0.6, 0.4, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, arLoc, 30, 0.4, 0.6, 0.4, (Object) new Particle.DustOptions(Color.fromRGB(40, 40, 40), 1.4f));
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_SPIDER_AMBIENT, 1.4f, 0.7f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_SPIDER_STEP, 1.0f, 1.0f);
         p.sendMessage("\u00a78The next attack you do will paralyze!");
     }
 
@@ -1376,6 +1553,11 @@ public class AbilityManager {
         p.setMetadata("dagger_vampire_heal", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)true));
         p.sendMessage("\u00a74Bloodthirst! \u00a77" + (int)(this.cfgD("daggers.vampire.ability1.heal-percent", 0.25) * 100.0) + "% lifesteal for " + dur / 20 + "s.");
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_WITHER_SHOOT, 1.0f, 1.5f);
+        Location vmLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.DAMAGE_INDICATOR, vmLoc, 40, 0.5, 0.7, 0.5, 0.05);
+        p.getWorld().spawnParticle(Particle.DUST, vmLoc, 50, 0.5, 0.8, 0.5, (Object) new Particle.DustOptions(Color.fromRGB(150, 0, 0), 1.6f));
+        p.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, vmLoc, 20, 0.4, 0.6, 0.4, 0.02);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_BAT_TAKEOFF, 1.2f, 0.8f);
         new BukkitRunnable(){
 
             public void run() {
@@ -1420,11 +1602,19 @@ public class AbilityManager {
         double radius = this.cfgD("daggers.gravity.ability2.radius", 6.0);
         int dur = this.cfgTicks("daggers.gravity.ability2.duration-seconds", 5.0);
         int amp = this.cfgI("daggers.gravity.ability2.levitation-amplifier", 9);
+        Location gvLoc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.PORTAL, gvLoc, 100, radius * 0.5, 1.0, radius * 0.5, 0.5);
+        p.getWorld().spawnParticle(Particle.REVERSE_PORTAL, gvLoc, 60, radius * 0.5, 1.0, radius * 0.5, 0.3);
+        p.getWorld().spawnParticle(Particle.DUST, gvLoc, 50, radius * 0.5, 1.0, radius * 0.5, (Object) new Particle.DustOptions(Color.fromRGB(120, 0, 180), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.4f, 0.7f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_SHULKER_SHOOT, 1.0f, 0.8f);
         for (Entity e : p.getNearbyEntities(radius, radius, radius)) {
             if (!(e instanceof Player)) continue;
             Player tp = (Player)e;
             if (this.isTrustedEntity(p, e)) continue;
             tp.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, dur, amp));
+            tp.getWorld().spawnParticle(Particle.PORTAL, tp.getLocation().add(0.0, 1.0, 0.0), 30, 0.4, 0.8, 0.4, 0.3);
+            tp.getWorld().playSound(tp.getLocation(), Sound.ENTITY_SHULKER_SHOOT, 0.8f, 1.2f);
         }
         p.sendMessage("\u00a75Levitation applied to nearby untrusted players!");
     }
@@ -1447,6 +1637,8 @@ public class AbilityManager {
             mat = Material.OBSIDIAN;
         }
         int half = width / 2;
+        p.getWorld().playSound(base, Sound.BLOCK_STONE_PLACE, 1.6f, 0.7f);
+        p.getWorld().playSound(base, Sound.ENTITY_RAVAGER_STEP, 1.0f, 0.8f);
         for (int col = -half; col < width - half; ++col) {
             for (int row = 0; row < height; ++row) {
                 Location bl = base.clone().add(right.clone().multiply(col)).add(0.0, (double)row, 0.0);
@@ -1454,6 +1646,9 @@ public class AbilityManager {
                 if (!b.getType().isAir()) continue;
                 b.setType(mat);
                 wall.add(b);
+                bl.getWorld().spawnParticle(Particle.BLOCK, bl.clone().add(0.5, 0.5, 0.5), 12, 0.4, 0.4, 0.4, mat.createBlockData());
+                bl.getWorld().spawnParticle(Particle.LARGE_SMOKE, bl.clone().add(0.5, 0.5, 0.5), 5, 0.3, 0.3, 0.3, 0.02);
+                bl.getWorld().spawnParticle(Particle.DUST, bl.clone().add(0.5, 0.5, 0.5), 6, 0.3, 0.3, 0.3, (Object) new Particle.DustOptions(Color.fromRGB(80, 60, 40), 1.4f));
             }
         }
         final UUID uuid = p.getUniqueId();
@@ -1531,6 +1726,12 @@ public class AbilityManager {
 
     private void titanAbility1(final Player p) {
         p.setMetadata("dagger_titan_grow_next", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)true));
+        Location t1Loc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.EXPLOSION, t1Loc, 6, 0.4, 0.4, 0.4, 0.0);
+        p.getWorld().spawnParticle(Particle.LAVA, t1Loc, 20, 0.5, 0.6, 0.5, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, t1Loc, 40, 0.5, 0.7, 0.5, (Object) new Particle.DustOptions(Color.fromRGB(220, 50, 50), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_RAVAGER_ROAR, 1.6f, 0.6f);
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_ANVIL_LAND, 1.0f, 0.6f);
         p.sendMessage("\u00a7cNext hit player will grow giant!");
         new BukkitRunnable(){
             int ticks = 0;
@@ -1550,6 +1751,12 @@ public class AbilityManager {
         double scale = this.cfgD("daggers.titan.ability2.scale", 0.4);
         this.scalePlayer(p, scale, ticks);
         p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, (int)ticks, this.cfgI("daggers.titan.ability2.speed-amplifier", 2)));
+        Location t2Loc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.POOF, t2Loc, 40, 0.4, 0.6, 0.4, 0.05);
+        p.getWorld().spawnParticle(Particle.CRIT, t2Loc, 30, 0.4, 0.6, 0.4, 0.2);
+        p.getWorld().spawnParticle(Particle.DUST, t2Loc, 30, 0.4, 0.6, 0.4, (Object) new Particle.DustOptions(Color.fromRGB(255, 100, 100), 1.4f));
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_RABBIT_JUMP, 1.4f, 1.6f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_PLAYER_SMALL_FALL, 1.0f, 1.8f);
         p.sendMessage("\u00a7cYou shrunk to " + scale + "x with Speed!");
     }
 
@@ -1729,10 +1936,17 @@ public class AbilityManager {
         double radius = this.cfgD("daggers.guardian.ability2.radius", 5.0);
         int dur = this.cfgTicks("daggers.guardian.ability2.duration-seconds", 10.0);
         int amp = this.cfgI("daggers.guardian.ability2.mining-fatigue-amplifier", 1);
+        Location g2Loc = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.BUBBLE_POP, g2Loc, 60, radius * 0.4, 0.8, radius * 0.4, 0.05);
+        p.getWorld().spawnParticle(Particle.SPLASH, g2Loc, 50, radius * 0.4, 0.8, radius * 0.4, 0.0);
+        p.getWorld().spawnParticle(Particle.DUST, g2Loc, 50, radius * 0.4, 0.8, radius * 0.4, (Object) new Particle.DustOptions(Color.fromRGB(0, 180, 200), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_GUARDIAN_AMBIENT, 1.4f, 1.0f);
+        p.getWorld().playSound(p.getLocation(), Sound.BLOCK_CONDUIT_AMBIENT, 1.0f, 0.8f);
         for (Entity e : p.getNearbyEntities(radius, radius, radius)) {
             LivingEntity le;
             if (!(e instanceof LivingEntity) || (le = (LivingEntity)e) == p || this.isTrustedEntity(p, e)) continue;
             le.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, dur, amp));
+            le.getWorld().spawnParticle(Particle.BUBBLE_POP, le.getLocation().add(0.0, 1.0, 0.0), 16, 0.3, 0.5, 0.3, 0.0);
         }
         p.sendMessage("\u00a7bMining fatigue applied nearby!");
     }
@@ -1820,6 +2034,13 @@ public class AbilityManager {
         final UUID uuid = player.getUniqueId();
         this.chanceActiveDagger.put(uuid, picked);
         this.chanceEndTime.put(uuid, System.currentTimeMillis() + ms);
+        Location chLoc = player.getLocation().add(0.0, 1.0, 0.0);
+        player.getWorld().spawnParticle(Particle.ENCHANT, chLoc, 80, 0.6, 1.0, 0.6, 1.0);
+        player.getWorld().spawnParticle(Particle.PORTAL, chLoc, 60, 0.6, 1.0, 0.6, 0.4);
+        player.getWorld().spawnParticle(Particle.FIREWORK, chLoc, 30, 0.5, 0.8, 0.5, 0.1);
+        player.getWorld().spawnParticle(Particle.DUST, chLoc, 50, 0.6, 1.0, 0.6, (Object) new Particle.DustOptions(Color.fromRGB(220, 80, 220), 1.6f));
+        player.getWorld().playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.4f, 1.2f);
+        player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.4f);
         player.sendMessage("\u00a7dTransformed into: " + picked.getDisplayName() + " for " + ms / 1000L + "s!");
         new BukkitRunnable(){
 
@@ -1845,7 +2066,16 @@ public class AbilityManager {
             return;
         }
         double dmg = this.cfgD("daggers.storm.ability1.damage", 6.0);
+        Location s1Cast = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.END_ROD, s1Cast, 30, 0.4, 0.6, 0.4, 0.05);
+        p.getWorld().spawnParticle(Particle.DUST, s1Cast, 30, 0.4, 0.6, 0.4, (Object) new Particle.DustOptions(Color.fromRGB(255, 255, 140), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.ITEM_TRIDENT_THUNDER, 1.4f, 1.2f);
         tgt.getWorld().strikeLightning(tgt.getLocation());
+        Location s1Hit = tgt.getLocation().add(0.0, 1.0, 0.0);
+        s1Hit.getWorld().spawnParticle(Particle.FLASH, s1Hit, 3, 0.2, 0.2, 0.2, 0.0);
+        s1Hit.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, s1Hit, 60, 0.6, 1.0, 0.6, 0.2);
+        s1Hit.getWorld().spawnParticle(Particle.DUST, s1Hit, 40, 0.6, 1.0, 0.6, (Object) new Particle.DustOptions(Color.fromRGB(255, 255, 200), 1.6f));
+        s1Hit.getWorld().playSound(s1Hit, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.6f, 1.0f);
         if (tgt instanceof LivingEntity) {
             LivingEntity le = (LivingEntity)tgt;
             le.damage(dmg, (Entity)p);
@@ -1856,10 +2086,19 @@ public class AbilityManager {
     private void stormAbility2(Player p) {
         double dmg = this.cfgD("daggers.storm.ability2.damage", 4.0);
         double radius = this.cfgD("daggers.storm.ability2.radius", 5.0);
+        Location s2Cast = p.getLocation().add(0.0, 1.0, 0.0);
+        p.getWorld().spawnParticle(Particle.END_ROD, s2Cast, 60, radius * 0.4, 1.0, radius * 0.4, 0.1);
+        p.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, s2Cast, 80, radius * 0.4, 1.0, radius * 0.4, 0.3);
+        p.getWorld().spawnParticle(Particle.DUST, s2Cast, 60, radius * 0.4, 1.0, radius * 0.4, (Object) new Particle.DustOptions(Color.fromRGB(255, 255, 140), 1.6f));
+        p.getWorld().playSound(p.getLocation(), Sound.ITEM_TRIDENT_THUNDER, 1.6f, 1.0f);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.2f, 1.2f);
         for (Entity e : p.getNearbyEntities(radius, radius, radius)) {
             LivingEntity le;
             if (!(e instanceof LivingEntity) || (le = (LivingEntity)e) == p || this.isTrustedEntity(p, e)) continue;
             e.getWorld().strikeLightning(e.getLocation());
+            Location lhit = e.getLocation().add(0.0, 1.0, 0.0);
+            lhit.getWorld().spawnParticle(Particle.FLASH, lhit, 2, 0.2, 0.2, 0.2, 0.0);
+            lhit.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, lhit, 30, 0.4, 0.6, 0.4, 0.2);
             le.damage(dmg, (Entity)p);
         }
         p.sendMessage("\u00a7eStorm bolts unleashed!");

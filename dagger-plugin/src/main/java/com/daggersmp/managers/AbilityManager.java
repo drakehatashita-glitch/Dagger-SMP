@@ -38,6 +38,7 @@ import com.daggersmp.DaggerSMP;
 import com.daggersmp.daggers.DaggerType;
 import com.daggersmp.managers.CooldownManager;
 import com.daggersmp.managers.VoidStateManager;
+import com.daggersmp.util.DamageHelper;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -139,6 +140,7 @@ public class AbilityManager {
 
             public void run() {
                 for (Player p : AbilityManager.this.plugin.getServer().getOnlinePlayers()) {
+                    if (!AbilityManager.this.plugin.getPassiveToggleManager().isEnabled(p.getUniqueId())) continue;
                     if (!AbilityManager.this.hasArachnidHeld(p)) continue;
                     if (!AbilityManager.this.isInCobweb(p)) continue;
                     Vector cur = p.getVelocity();
@@ -151,6 +153,7 @@ public class AbilityManager {
 
             public void run() {
                 for (Player p : AbilityManager.this.plugin.getServer().getOnlinePlayers()) {
+                    if (!AbilityManager.this.plugin.getPassiveToggleManager().isEnabled(p.getUniqueId())) continue;
                     if (!AbilityManager.this.hasArachnidHeld(p) || !AbilityManager.this.isAgainstWall(p.getLocation())) continue;
                     if (p.isSneaking() || (p.getVelocity().getY() > 0.05 && !p.isOnGround())) {
                         double y = AbilityManager.this.cfgD("daggers.arachnid.passive.wallclimb-y-velocity", 0.42);
@@ -197,6 +200,9 @@ public class AbilityManager {
     }
 
     private void applyPassives(Player p) {
+        if (!this.plugin.getPassiveToggleManager().isEnabled(p.getUniqueId())) {
+            return;
+        }
         if (this.hasDaggerAnywhere(p, DaggerType.STRENGTH)) {
             this.addPerm(p, PotionEffectType.STRENGTH, this.cfgI("daggers.strength.passive.strength-amplifier", 0));
         }
@@ -258,6 +264,9 @@ public class AbilityManager {
     }
 
     private void applyLifeMaxHealthBonus(Player p, boolean shouldHave) {
+        if (shouldHave && !this.plugin.getPassiveToggleManager().isEnabled(p.getUniqueId())) {
+            shouldHave = false;
+        }
         AttributeInstance attr = p.getAttribute(Attribute.MAX_HEALTH);
         if (attr == null) {
             return;
@@ -285,6 +294,9 @@ public class AbilityManager {
     }
 
     private void applyVampireMaxHealthBonus(Player p, boolean shouldHave) {
+        if (shouldHave && !this.plugin.getPassiveToggleManager().isEnabled(p.getUniqueId())) {
+            shouldHave = false;
+        }
         AttributeInstance attr = p.getAttribute(Attribute.MAX_HEALTH);
         if (attr == null) {
             return;
@@ -388,6 +400,9 @@ public class AbilityManager {
     }
 
     private void tickChancePassive(Player p) {
+        if (!this.plugin.getPassiveToggleManager().isEnabled(p.getUniqueId())) {
+            return;
+        }
         if (!this.hasDaggerAnywhere(p, DaggerType.CHANCE)) {
             return;
         }
@@ -789,7 +804,7 @@ public class AbilityManager {
                     for (Entity e : p.getNearbyEntities(radius, 3.0, radius)) {
                         LivingEntity le;
                         if (!(e instanceof LivingEntity) || (le = (LivingEntity)e) == p || AbilityManager.this.isTrustedEntity(p, e)) continue;
-                        le.damage(dmg, (Entity)p);
+                        DamageHelper.dealExact(le, dmg, p);
                     }
                     this.cancel();
                 }
@@ -819,11 +834,7 @@ public class AbilityManager {
             Player tp = (Player)e;
             if (this.isTrustedEntity(p, e)) continue;
             tp.setNoDamageTicks(0);
-            double before = tp.getHealth();
-            tp.damage(dmg, (Entity)p);
-            if (tp.getHealth() >= before - 0.01) {
-                tp.setHealth(Math.max(0.0, before - dmg));
-            }
+            DamageHelper.dealExact(tp, dmg, p);
             tp.getWorld().spawnParticle(Particle.HEART, tp.getLocation().add(0.0, 1.5, 0.0), 15, 0.3, 0.3, 0.3, 0.0);
             sources.put(tp.getUniqueId(), System.currentTimeMillis() + durMs);
             ++hits;
@@ -937,7 +948,7 @@ public class AbilityManager {
                     for (Entity e : pt.getWorld().getNearbyEntities(pt, 1.0, 1.0, 1.0)) {
                         LivingEntity le;
                         if (!(e instanceof LivingEntity) || (le = (LivingEntity)e) == p || this.hit.contains(e) || AbilityManager.this.isTrustedEntity(p, e)) continue;
-                        le.damage(dmg, (Entity)p);
+                        DamageHelper.dealExact(le, dmg, p);
                         this.hit.add(e);
                     }
                 }
@@ -1589,7 +1600,7 @@ public class AbilityManager {
             public void run() {
                 for (LivingEntity le : hit) {
                     if (!le.isValid()) continue;
-                    le.damage(dmg, (Entity)p);
+                    DamageHelper.dealExact(le, dmg, p);
                     Vector out = le.getLocation().toVector().subtract(p.getLocation().toVector()).normalize().multiply(1.5).setY(flingY);
                     le.setVelocity(out);
                 }
@@ -1714,7 +1725,7 @@ public class AbilityManager {
                     for (Entity e : impact.getWorld().getNearbyEntities(impact, radius, radius, radius)) {
                         LivingEntity le;
                         if (!(e instanceof LivingEntity) || (le = (LivingEntity)e) == p || AbilityManager.this.isTrustedEntity(p, e)) continue;
-                        le.damage(dmg, (Entity)p);
+                        DamageHelper.dealExact(le, dmg, p);
                         Vector kb = le.getLocation().toVector().subtract(impact.toVector()).normalize().multiply(1.2).setY(0.6);
                         le.setVelocity(kb);
                     }
@@ -1895,7 +1906,7 @@ public class AbilityManager {
 
                 // Damage and gentle knockback every 5 ticks (matches vanilla guardian beam cadence).
                 if (targetLE != null && this.ticks % 5 == 0) {
-                    targetLE.damage(dmgPerSec, (Entity) p);
+                    DamageHelper.dealExact(targetLE, dmgPerSec, p);
                     Vector cur = targetLE.getVelocity();
                     Vector kb = targetLE.getLocation().toVector().subtract(p.getLocation().toVector()).normalize().multiply(knock);
                     kb.setY(0.05);
@@ -2078,7 +2089,7 @@ public class AbilityManager {
         s1Hit.getWorld().playSound(s1Hit, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.6f, 1.0f);
         if (tgt instanceof LivingEntity) {
             LivingEntity le = (LivingEntity)tgt;
-            le.damage(dmg, (Entity)p);
+            DamageHelper.dealExact(le, dmg, p);
         }
         p.sendMessage("\u00a7eLightning struck " + tgt.getName() + "!");
     }
@@ -2099,7 +2110,7 @@ public class AbilityManager {
             Location lhit = e.getLocation().add(0.0, 1.0, 0.0);
             lhit.getWorld().spawnParticle(Particle.FLASH, lhit, 2, 0.2, 0.2, 0.2, 0.0);
             lhit.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, lhit, 30, 0.4, 0.6, 0.4, 0.2);
-            le.damage(dmg, (Entity)p);
+            DamageHelper.dealExact(le, dmg, p);
         }
         p.sendMessage("\u00a7eStorm bolts unleashed!");
     }

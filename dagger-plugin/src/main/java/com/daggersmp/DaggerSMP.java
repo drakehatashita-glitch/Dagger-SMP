@@ -20,6 +20,7 @@ import com.daggersmp.managers.ActionBarManager;
 import com.daggersmp.managers.CooldownManager;
 import com.daggersmp.managers.CraftLimitManager;
 import com.daggersmp.managers.DaggerManager;
+import com.daggersmp.managers.PassiveToggleManager;
 import com.daggersmp.managers.ToggleControlsManager;
 import com.daggersmp.managers.TrustManager;
 import com.daggersmp.managers.VoidStateManager;
@@ -39,6 +40,7 @@ extends JavaPlugin {
     private VoidStateManager voidStateManager;
     private CraftLimitManager craftLimitManager;
     private ToggleControlsManager toggleControlsManager;
+    private PassiveToggleManager passiveToggleManager;
 
     public static DaggerSMP getInstance() {
         return instance;
@@ -52,6 +54,7 @@ extends JavaPlugin {
         this.voidStateManager = new VoidStateManager(this);
         this.craftLimitManager = new CraftLimitManager(this);
         this.toggleControlsManager = new ToggleControlsManager(this);
+        this.passiveToggleManager = new PassiveToggleManager(this);
         this.daggerManager = new DaggerManager(this);
         this.abilityManager = new AbilityManager(this);
         this.actionBarManager = new ActionBarManager(this);
@@ -116,6 +119,10 @@ extends JavaPlugin {
 
     public ToggleControlsManager getToggleControlsManager() {
         return this.toggleControlsManager;
+    }
+
+    public PassiveToggleManager getPassiveToggleManager() {
+        return this.passiveToggleManager;
     }
 }
 

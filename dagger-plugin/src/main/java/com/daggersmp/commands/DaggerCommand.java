@@ -59,6 +59,10 @@ implements CommandExecutor, TabCompleter {
             case "togglecontrols": {
                 return this.togglecontrols(sender);
             }
+            case "togglepassive":
+            case "togglepassives": {
+                return this.togglepassive(sender);
+            }
             case "recipe": 
             case "recipes": {
                 return this.recipe(sender);
@@ -126,6 +130,21 @@ implements CommandExecutor, TabCompleter {
             p.sendMessage("\u00a7aOffhand-swap controls \u00a7lENABLED\u00a7r\u00a7a \u2014 F triggers Ability 1, Shift+F triggers Ability 2.");
         } else {
             p.sendMessage("\u00a7eOffhand-swap controls \u00a7lDISABLED\u00a7r\u00a7e \u2014 F now swaps items normally. Use /ability1 or /ability2.");
+        }
+        return true;
+    }
+
+    private boolean togglepassive(CommandSender sender) {
+        if (!(sender instanceof Player)) {
+            sender.sendMessage("Players only.");
+            return true;
+        }
+        Player p = (Player)sender;
+        boolean enabled = this.plugin.getPassiveToggleManager().toggle(p.getUniqueId());
+        if (enabled) {
+            p.sendMessage("\u00a7aDagger passives \u00a7lENABLED\u00a7r\u00a7a \u2014 all dagger passive effects are now active for you.");
+        } else {
+            p.sendMessage("\u00a7eDagger passives \u00a7lDISABLED\u00a7r\u00a7e \u2014 all dagger passive effects are now suspended for you.");
         }
         return true;
     }
@@ -203,7 +222,7 @@ implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> out = new ArrayList<>();
         if (args.length == 1) {
-            for (String s : Arrays.asList("give", "list", "togglecontrols", "recipe", "cooldown", "reload")) {
+            for (String s : Arrays.asList("give", "list", "togglecontrols", "togglepassive", "recipe", "cooldown", "reload")) {
                 if (s.startsWith(args[0].toLowerCase())) out.add(s);
             }
             return out;
@@ -238,6 +257,7 @@ implements CommandExecutor, TabCompleter {
         s.sendMessage("\u00a77  give <type> [player] \u00a78(admin)");
         s.sendMessage("\u00a77  list");
         s.sendMessage("\u00a77  togglecontrols \u00a78- toggle F-key ability activation");
+        s.sendMessage("\u00a77  togglepassive \u00a78- toggle all dagger passives on/off");
         s.sendMessage("\u00a77  recipe \u00a78- view all dagger recipes");
         s.sendMessage("\u00a77  cooldown [player] \u00a78(admin) - resets cooldowns; defaults to self");
         s.sendMessage("\u00a77  reload \u00a78(admin)");

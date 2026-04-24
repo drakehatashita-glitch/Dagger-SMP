@@ -9,6 +9,8 @@
 /home/runner/workspace/dagger-plugin/src/main/java/com/daggersmp/managers/CooldownManager.java
 /home/runner/workspace/dagger-plugin/src/main/java/com/daggersmp/managers/CraftLimitManager.java
 /home/runner/workspace/dagger-plugin/src/main/java/com/daggersmp/managers/DaggerManager.java
+/home/runner/workspace/dagger-plugin/src/main/java/com/daggersmp/managers/PassiveToggleManager.java
 /home/runner/workspace/dagger-plugin/src/main/java/com/daggersmp/managers/ToggleControlsManager.java
 /home/runner/workspace/dagger-plugin/src/main/java/com/daggersmp/managers/TrustManager.java
 /home/runner/workspace/dagger-plugin/src/main/java/com/daggersmp/managers/VoidStateManager.java
+/home/runner/workspace/dagger-plugin/src/main/java/com/daggersmp/util/DamageHelper.java

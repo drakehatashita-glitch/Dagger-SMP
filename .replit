@@ -11,6 +11,23 @@ env = { "CI" = "true" }
 [workflows]
 runButton = "Project"
 
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Paper Test Server"
+
+[[workflows.workflow]]
+name = "Paper Test Server"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "cd dagger-plugin/test-server && java -Xms512M -Xmx1024M -jar paper.jar nogui"
+
 [agent]
 stack = "PNPM_WORKSPACE"
 expertMode = true
@@ -26,6 +43,10 @@ externalPort = 80
 [[ports]]
 localPort = 8081
 externalPort = 8081
+
+[[ports]]
+localPort = 25565
+externalPort = 3000
 
 [nix]
 channel = "stable-25_05"

@@ -1,0 +1,2 @@
+dagger-plugin/test-server/cache/mojang_1.21.11.jar filter=lfs diff=lfs merge=lfs -text
+dagger-plugin/test-server/paper.jar filter=lfs diff=lfs merge=lfs -text

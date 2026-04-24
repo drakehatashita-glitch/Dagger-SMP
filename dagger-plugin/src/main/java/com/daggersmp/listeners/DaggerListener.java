@@ -47,6 +47,7 @@ import com.daggersmp.commands.DaggerCommand;
 import com.daggersmp.daggers.DaggerType;
 import com.daggersmp.managers.AbilityManager;
 import com.daggersmp.managers.CooldownManager;
+import com.daggersmp.util.DamageHelper;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -252,11 +253,13 @@ implements Listener {
             double max = p.getAttribute(Attribute.MAX_HEALTH).getValue();
             p.setHealth(Math.min(max, p.getHealth() + heal));
         }
-        if (am.isHighestPrioritySlot(p, DaggerType.VAMPIRE) && target instanceof Player && (dot = (toAttacker = p.getLocation().getDirection().normalize()).dot(targetFacing2 = target.getLocation().getDirection().normalize())) > -(thr = this.plugin.getConfig().getDouble("daggers.vampire.passive.backstab-angle-threshold", -0.3))) {
+        boolean attackerPassives = this.plugin.getPassiveToggleManager().isEnabled(p.getUniqueId());
+        boolean targetPassives = (target instanceof Player) && this.plugin.getPassiveToggleManager().isEnabled(((Player)target).getUniqueId());
+        if (attackerPassives && am.isHighestPrioritySlot(p, DaggerType.VAMPIRE) && target instanceof Player && (dot = (toAttacker = p.getLocation().getDirection().normalize()).dot(targetFacing2 = target.getLocation().getDirection().normalize())) > -(thr = this.plugin.getConfig().getDouble("daggers.vampire.passive.backstab-angle-threshold", -0.3))) {
             double mult = this.plugin.getConfig().getDouble("daggers.vampire.passive.backstab-multiplier", 1.5);
             e.setDamage(e.getDamage() * mult);
         }
-        if (charged) {
+        if (charged && attackerPassives) {
             if (am.hasDaggerAnywhere(p, DaggerType.FROST)) {
                 double chance2 = this.plugin.getConfig().getDouble("daggers.frost.passive.slowness-chance", 0.05);
                 if (Math.random() < chance2) {
@@ -278,7 +281,7 @@ implements Listener {
                                 this.cancel();
                                 return;
                             }
-                            vTgt.damage(tickDmg, (Entity)owner);
+                            DamageHelper.dealExact(vTgt, tickDmg, owner);
                         }
                     }.runTaskTimer((Plugin)this.plugin, 0L, 20L);
                     vTgt.sendMessage("\u00a74You're bleeding!");
@@ -288,11 +291,11 @@ implements Listener {
                 double chance3 = this.plugin.getConfig().getDouble("daggers.storm.passive.lightning-chance-on-hit", 0.05);
                 if (Math.random() < chance3) {
                     target.getWorld().strikeLightning(target.getLocation());
-                    target.damage(this.plugin.getConfig().getDouble("daggers.storm.passive.lightning-damage", 4.0), (Entity)p);
+                    DamageHelper.dealExact(target, this.plugin.getConfig().getDouble("daggers.storm.passive.lightning-damage", 4.0), p);
                 }
             }
         }
-        if (am.hasDaggerAnywhere(p, DaggerType.MIRROR) && target instanceof Player) {
+        if (attackerPassives && am.hasDaggerAnywhere(p, DaggerType.MIRROR) && target instanceof Player) {
             Player mirrorTgt = (Player)target;
             chance = this.plugin.getConfig().getDouble("daggers.mirror.passive.copy-chance", 0.05);
             if (Math.random() < chance) {
@@ -302,7 +305,7 @@ implements Listener {
                 }
             }
         }
-        if (target instanceof Player && am.hasDaggerAnywhere(voidTp = (Player)target, DaggerType.VOID)) {
+        if (targetPassives && target instanceof Player && am.hasDaggerAnywhere(voidTp = (Player)target, DaggerType.VOID)) {
             UUID uuid = voidTp.getUniqueId();
             CooldownManager cm = this.plugin.getCooldownManager();
             String key = "void_passive";
@@ -322,11 +325,11 @@ implements Listener {
                 }.runTaskLater((Plugin)this.plugin, cdSec * 20L);
             }
         }
-        if (am.hasDaggerAnywhere(p, DaggerType.VOID) && (toTarget = target.getLocation().toVector().subtract(p.getLocation().toVector()).normalize()).dot(targetFacing = target.getLocation().getDirection().normalize()) > 0.7) {
+        if (attackerPassives && am.hasDaggerAnywhere(p, DaggerType.VOID) && (toTarget = target.getLocation().toVector().subtract(p.getLocation().toVector()).normalize()).dot(targetFacing = target.getLocation().getDirection().normalize()) > 0.7) {
             double bonus = this.plugin.getConfig().getDouble("daggers.void.passive.backstab-bonus", 0.25);
             e.setDamage(e.getDamage() * (1.0 + bonus));
         }
-        if (am.hasDaggerAnywhere(p, DaggerType.GUARDIAN)) {
+        if (attackerPassives && am.hasDaggerAnywhere(p, DaggerType.GUARDIAN)) {
             double thresholdHp = this.plugin.getConfig().getDouble("daggers.guardian.passive.threshold-hearts", 10.0);
             if (p.getHealth() < thresholdHp) {
                 double bonusPerHp = this.plugin.getConfig().getDouble("daggers.guardian.passive.bonus-per-heart", 0.1);
@@ -350,8 +353,9 @@ implements Listener {
         }
         Player p = (Player)entity;
         AbilityManager am = this.plugin.getAbilityManager();
+        boolean passivesOn = this.plugin.getPassiveToggleManager().isEnabled(p.getUniqueId());
         if (e.getCause() == EntityDamageEvent.DamageCause.FALL) {
-            if (am.hasDaggerAnywhere(p, DaggerType.WIND) && this.plugin.getConfig().getBoolean("daggers.wind.passive.no-fall-damage", true)) {
+            if (passivesOn && am.hasDaggerAnywhere(p, DaggerType.WIND) && this.plugin.getConfig().getBoolean("daggers.wind.passive.no-fall-damage", true)) {
                 e.setCancelled(true);
                 return;
             }
@@ -359,7 +363,7 @@ implements Listener {
                 e.setCancelled(true);
                 return;
             }
-            if (am.hasDaggerAnywhere(p, DaggerType.GRAVITY)) {
+            if (passivesOn && am.hasDaggerAnywhere(p, DaggerType.GRAVITY)) {
                 e.setDamage(e.getDamage() * 0.5);
                 double minFall = this.plugin.getConfig().getDouble("daggers.gravity.passive.min-fall-blocks", 6.0);
                 if ((double)p.getFallDistance() >= minFall) {
@@ -370,17 +374,17 @@ implements Listener {
                     for (Entity en : p.getNearbyEntities(radius2, radius2, radius2)) {
                         LivingEntity le;
                         if (!(en instanceof LivingEntity) || (le = (LivingEntity)en) == p || am.isTrustedEntity(p, en)) continue;
-                        le.damage(dmg, (Entity)p);
+                        DamageHelper.dealExact(le, dmg, p);
                     }
                 }
             }
         }
-        if (am.hasDaggerAnywhere(p, DaggerType.GHOST) && Math.random() < this.plugin.getConfig().getDouble("daggers.ghost.passive.dodge-chance", 0.1)) {
+        if (passivesOn && am.hasDaggerAnywhere(p, DaggerType.GHOST) && Math.random() < this.plugin.getConfig().getDouble("daggers.ghost.passive.dodge-chance", 0.1)) {
             e.setCancelled(true);
             p.sendMessage("\u00a77Dodged!");
             return;
         }
-        if (am.hasDaggerAnywhere(p, DaggerType.LUCKY) && e.getFinalDamage() >= p.getHealth() && Math.random() < this.plugin.getConfig().getDouble("daggers.lucky.passive.totem-chance", 0.2)) {
+        if (passivesOn && am.hasDaggerAnywhere(p, DaggerType.LUCKY) && e.getFinalDamage() >= p.getHealth() && Math.random() < this.plugin.getConfig().getDouble("daggers.lucky.passive.totem-chance", 0.2)) {
             e.setDamage(0.0);
             p.setHealth(2.0);
             p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 200, 2));
@@ -388,14 +392,14 @@ implements Listener {
             p.getWorld().playSound(p.getLocation(), Sound.ITEM_TOTEM_USE, 1.0f, 1.0f);
             p.sendMessage("\u00a7eLucky! Saved from death.");
         }
-        if (am.hasDaggerAnywhere(p, DaggerType.TOXIC) && this.plugin.getConfig().getBoolean("daggers.toxic.passive.poison-immunity", true) && e.getCause() == EntityDamageEvent.DamageCause.POISON) {
+        if (passivesOn && am.hasDaggerAnywhere(p, DaggerType.TOXIC) && this.plugin.getConfig().getBoolean("daggers.toxic.passive.poison-immunity", true) && e.getCause() == EntityDamageEvent.DamageCause.POISON) {
             e.setCancelled(true);
             return;
         }
         if (p.hasMetadata("dagger_mirror_full_reflect") && e instanceof EntityDamageByEntityEvent && (damagerEntity = (ed = (EntityDamageByEntityEvent)e).getDamager()) instanceof Player && (attacker = (Player)damagerEntity) != p) {
             double pct = this.plugin.getConfig().getDouble("daggers.mirror.ability1.reflect-percent", 0.25);
             double back = e.getDamage() * pct;
-            attacker.damage(back, (Entity)p);
+            DamageHelper.dealExact(attacker, back, p);
         }
         if (p.hasMetadata("dagger_guardian_beam_active")) {
             am.cancelGuardianBeamIfHit(p);
@@ -442,7 +446,13 @@ implements Listener {
             return;
         }
         double dmg = ((MetadataValue)fb.getMetadata("dagger_crimson_damage").get(0)).asDouble();
-        e.setDamage(dmg);
+        e.setCancelled(true);
+        Entity victim = e.getEntity();
+        if (victim instanceof LivingEntity) {
+            LivingEntity le = (LivingEntity) victim;
+            Entity shooter = (fb.getShooter() instanceof Entity) ? (Entity) fb.getShooter() : null;
+            DamageHelper.dealExact(le, dmg, shooter);
+        }
     }
 
     @EventHandler(ignoreCancelled=true)
@@ -609,6 +619,9 @@ implements Listener {
     public void onArachnidMove(PlayerMoveEvent e) {
         Player p = e.getPlayer();
         AbilityManager am = this.plugin.getAbilityManager();
+        if (!this.plugin.getPassiveToggleManager().isEnabled(p.getUniqueId())) {
+            return;
+        }
         if (!am.hasArachnidHeld(p)) {
             return;
         }
@@ -669,6 +682,9 @@ implements Listener {
             return;
         }
         AbilityManager am = this.plugin.getAbilityManager();
+        if (!this.plugin.getPassiveToggleManager().isEnabled(killer.getUniqueId())) {
+            return;
+        }
         if (!am.hasDaggerAnywhere(killer, DaggerType.MIDAS)) {
             return;
         }

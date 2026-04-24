@@ -19,6 +19,9 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class ActionBarManager {
+    private static final java.util.EnumSet<DaggerType> NO_ABILITY2 = java.util.EnumSet.of(
+        DaggerType.LUCKY, DaggerType.ARACHNID, DaggerType.VAMPIRE, DaggerType.CHANCE);
+
     private final DaggerSMP plugin;
 
     public ActionBarManager(DaggerSMP plugin) {
@@ -39,8 +42,16 @@ public class ActionBarManager {
                     UUID uuid = player.getUniqueId();
                     CooldownManager cm = ActionBarManager.this.plugin.getCooldownManager();
                     long cd1 = cm.getRemainingSeconds(uuid, held, 1);
-                    String bar = "\u00a76" + held.getDisplayName() + "  \u00a7aA1: " + (String)(cd1 > 0L ? "\u00a7c" + cd1 + "s" : "\u00a7aReady");
-                    player.sendActionBar((Component)Component.text((String)bar));
+                    StringBuilder bar = new StringBuilder();
+                    bar.append("\u00a76").append(held.getDisplayName())
+                       .append("  \u00a7aA1: ")
+                       .append(cd1 > 0L ? "\u00a7c" + cd1 + "s" : "\u00a7aReady");
+                    if (!NO_ABILITY2.contains(held)) {
+                        long cd2 = cm.getRemainingSeconds(uuid, held, 2);
+                        bar.append("  \u00a7aA2: ")
+                           .append(cd2 > 0L ? "\u00a7c" + cd2 + "s" : "\u00a7aReady");
+                    }
+                    player.sendActionBar((Component)Component.text((String)bar.toString()));
                 }
             }
         }.runTaskTimer((Plugin)this.plugin, 0L, 20L);

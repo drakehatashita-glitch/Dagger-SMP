@@ -85,6 +85,10 @@ public class AbilityManager {
     private final Map<UUID, UUID> beamGuardians = new HashMap<UUID, UUID>();
     private final Map<UUID, UUID> beamAnchors = new HashMap<UUID, UUID>();
     private final Set<UUID> ghostFormActive = new HashSet<UUID>();
+
+    public boolean isInGhostForm(UUID uuid) {
+        return this.ghostFormActive.contains(uuid);
+    }
     private final Set<UUID> windFallDamageImmune = new HashSet<UUID>();
     private final Map<UUID, DaggerType> chanceActiveDagger = new HashMap<UUID, DaggerType>();
     private final Map<UUID, Long> chanceEndTime = new HashMap<UUID, Long>();
@@ -1213,8 +1217,6 @@ public class AbilityManager {
         Location original = p.getLocation().clone();
         vsm.enterVoid(p.getUniqueId(), original);
         p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 99999, 0, false, false, false));
-        p.setAllowFlight(true);
-        p.setFlying(true);
         long returnSec = (long)this.cfgD("daggers.void.ability2.return-seconds", 300.0);
         Location vLoc = p.getLocation().add(0.0, 1.0, 0.0);
         p.getWorld().spawnParticle(Particle.PORTAL, vLoc, 120, 0.6, 1.0, 0.6, 0.5);
@@ -1233,10 +1235,6 @@ public class AbilityManager {
                 vsm.exitVoid(p.getUniqueId());
                 if (p.isOnline()) {
                     p.removePotionEffect(PotionEffectType.INVISIBILITY);
-                    if (!p.isOp()) {
-                        p.setAllowFlight(false);
-                    }
-                    p.setFlying(false);
                     p.sendMessage("\u00a75Your saved Void position has expired. (No teleport, no cooldown.)");
                 }
             }
@@ -1251,10 +1249,6 @@ public class AbilityManager {
         }
         vsm.exitVoid(p.getUniqueId());
         p.removePotionEffect(PotionEffectType.INVISIBILITY);
-        if (!p.isOp()) {
-            p.setAllowFlight(false);
-        }
-        p.setFlying(false);
         p.teleport(entry.returnLocation);
         p.sendMessage("\u00a75Returned to your saved state.");
         this.plugin.getCooldownManager().setCooldown(p.getUniqueId(), DaggerType.VOID, 2);
@@ -1450,15 +1444,41 @@ public class AbilityManager {
 
     private void midasAbility2(Player p) {
         double radius = this.cfgD("daggers.midas.ability2.radius", 5.0);
-        upgradeArmorToNetherite(p);
+        long durTicks = this.cfgTicks("daggers.midas.ability2.duration-seconds", 5.0);
+        upgradeArmorToNetheriteTemp(p, durTicks);
         for (Entity e : p.getNearbyEntities(radius, radius, radius)) {
             if (!(e instanceof Player)) continue;
             Player tp = (Player)e;
             if (!this.plugin.getTrustManager().isTrusted(p.getUniqueId(), tp.getUniqueId())) continue;
-            upgradeArmorToNetherite(tp);
-            tp.sendMessage("\u00a76" + p.getName() + " upgraded your armor to Netherite!");
+            upgradeArmorToNetheriteTemp(tp, durTicks);
+            tp.sendMessage("\u00a76" + p.getName() + " upgraded your armor to Netherite for " + (durTicks / 20L) + "s!");
         }
-        p.sendMessage("\u00a76Armor upgraded to Netherite!");
+        p.sendMessage("\u00a76Armor upgraded to Netherite for " + (durTicks / 20L) + "s!");
+    }
+
+    private void upgradeArmorToNetheriteTemp(final Player p, long durationTicks) {
+        final ItemStack[] original = new ItemStack[4];
+        ItemStack[] current = p.getInventory().getArmorContents();
+        for (int i = 0; i < 4 && i < current.length; i++) {
+            original[i] = current[i] == null ? null : current[i].clone();
+        }
+        upgradeArmorToNetherite(p);
+        new BukkitRunnable() {
+            public void run() {
+                if (!p.isOnline()) return;
+                ItemStack[] now = p.getInventory().getArmorContents();
+                for (int i = 0; i < 4 && i < now.length; i++) {
+                    ItemStack cur = now[i];
+                    Material netheriteMat = original[i] == null ? null : netheriteEquivalent(original[i].getType());
+                    if (cur != null && netheriteMat != null && cur.getType() == netheriteMat) {
+                        now[i] = original[i];
+                    }
+                }
+                p.getInventory().setArmorContents(now);
+                p.getWorld().playSound(p.getLocation(), Sound.ITEM_ARMOR_EQUIP_GENERIC, 1.0f, 1.0f);
+                p.sendMessage("\u00a76Your armor reverted from Netherite.");
+            }
+        }.runTaskLater((Plugin)this.plugin, durationTicks);
     }
 
     private static void upgradeArmorToNetherite(Player p) {
@@ -1758,7 +1778,7 @@ public class AbilityManager {
     }
 
     private void titanAbility2(Player p) {
-        long ticks = this.cfgTicks("daggers.titan.ability2.duration-seconds", 5.0);
+        long ticks = this.cfgTicks("daggers.titan.ability2.duration-seconds", 8.0);
         double scale = this.cfgD("daggers.titan.ability2.scale", 0.4);
         this.scalePlayer(p, scale, ticks);
         p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, (int)ticks, this.cfgI("daggers.titan.ability2.speed-amplifier", 2)));
@@ -1989,8 +2009,11 @@ public class AbilityManager {
         long ticks = this.cfgTicks("daggers.ghost.ability2.flight-duration-seconds", 8.0);
         final UUID uuid = p.getUniqueId();
         final org.bukkit.GameMode prevMode = p.getGameMode();
+        final float prevFlySpeed = p.getFlySpeed();
         this.ghostFormActive.add(uuid);
+        // Spectator is the only vanilla way to allow noclip; teleport-to-entity is blocked via DaggerListener.
         p.setGameMode(org.bukkit.GameMode.SPECTATOR);
+        p.setFlySpeed(0.025f);
         p.setInvisible(true);
         p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, (int) ticks + 20, 0, false, false, false));
         p.setMetadata("dagger_ghost_noclip", (MetadataValue)new FixedMetadataValue((Plugin)this.plugin, (Object)true));
@@ -2002,8 +2025,10 @@ public class AbilityManager {
                     this.cancel();
                     return;
                 }
-                p.getWorld().spawnParticle(Particle.DUST, p.getLocation().add(0.0, 1.0, 0.0), 18, 0.3, 0.5, 0.3, (Object)new Particle.DustOptions(Color.WHITE, 1.4f));
-                p.getWorld().spawnParticle(Particle.SOUL, p.getLocation().add(0.0, 0.5, 0.0), 5, 0.2, 0.2, 0.2, 0.0);
+                Location c = p.getLocation();
+                p.getWorld().spawnParticle(Particle.DUST, c.clone().add(0.0, 1.0, 0.0), 18, 0.4, 0.6, 0.4, (Object)new Particle.DustOptions(Color.WHITE, 1.4f));
+                p.getWorld().spawnParticle(Particle.SOUL, c.clone().add(0.0, 0.5, 0.0), 6, 0.3, 0.3, 0.3, 0.0);
+                p.getWorld().spawnParticle(Particle.END_ROD, c.clone().add(0.0, 1.0, 0.0), 8, 0.4, 0.6, 0.4, 0.01);
             }
         };
         trail.runTaskTimer((Plugin)this.plugin, 0L, 3L);
@@ -2015,6 +2040,7 @@ public class AbilityManager {
                 p.setInvisible(false);
                 p.removePotionEffect(PotionEffectType.INVISIBILITY);
                 p.setGameMode(prevMode);
+                p.setFlySpeed(prevFlySpeed);
                 p.removeMetadata("dagger_ghost_noclip", (Plugin)AbilityManager.this.plugin);
                 p.sendMessage("\u00a77Ghost form ended.");
             }
@@ -2061,11 +2087,17 @@ public class AbilityManager {
                 }
                 AbilityManager.this.chanceActiveDagger.remove(uuid);
                 AbilityManager.this.chanceEndTime.remove(uuid);
+                ItemStack chanceItem = DaggerType.CHANCE.createItem();
                 ItemStack held = player.getInventory().getItem(fslot);
                 if (DaggerType.fromItem(held) == picked) {
-                    player.getInventory().setItem(fslot, null);
+                    player.getInventory().setItem(fslot, chanceItem);
+                } else {
+                    java.util.HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(chanceItem);
+                    for (ItemStack drop : leftover.values()) {
+                        player.getWorld().dropItemNaturally(player.getLocation(), drop);
+                    }
                 }
-                player.sendMessage("\u00a7dTransformation ended.");
+                player.sendMessage("\u00a7dTransformation ended. Chance Dagger restored.");
             }
         }.runTaskLater((Plugin)this.plugin, ms / 50L);
     }

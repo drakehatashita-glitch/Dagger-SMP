@@ -18,14 +18,14 @@ A Bukkit/Paper Minecraft server plugin that adds custom dagger items, each with 
       - other managers handle cooldowns, trust relationships, void state, craft limits, action bars, and recipes.
     - `listeners/DaggerListener.java` — global event handler (PvP hits, fall damage, death drops, fireball impacts, arachnid web movement, recipe GUI, etc.).
     - `commands/DaggerCommand.java` — `/dagger` subcommands: `give`, `list`, `togglecontrols`, **`togglepassive`**, `recipe`, `cooldown`, `reload`.
-    - **`util/DamageHelper.java`** — `dealExact(LivingEntity, double, Entity)` deals exact damage that bypasses armor/enchantments/resistance but is *not* true damage (totems still proc). Uses `DamageSource.builder(DamageType.MAGIC).withDirectEntity/withCausingEntity`.
+    - **`util/DamageHelper.java`** — `dealExact(LivingEntity, double, Entity)` deals exact damage that bypasses armor, enchantments, resistance, **and totems of undying**. Uses `DamageSource.builder(DamageType.GENERIC_KILL).withDirectEntity/withCausingEntity` (the Vanilla "killed" type, which has `bypassesInvulnerability`).
   - `src/main/resources/`
     - `plugin.yml` — declares the `dagger`, `trust`, `untrust`, `ability1`, `ability2` commands.
     - `config.yml` — every cooldown, duration, multiplier, chance, and **damage value** for every passive/ability.
 
 ## Key Behaviors
 
-- **Exact damage from configured abilities.** Every passive/ability whose `config.yml` value is a damage number routes through `DamageHelper.dealExact(...)` so the value lands as-is regardless of the victim's armor/protection. Totems of undying still trigger because the source is a `DamageSource` (not the `damage(amount)` API path that totems ignore via the no-damage-ticks ladder, and not `MAGIC.bypassArmor` true damage).
+- **Exact damage from configured abilities.** Every passive/ability whose `config.yml` value is a damage number routes through `DamageHelper.dealExact(...)` so the value lands as-is regardless of the victim's armor/protection. Uses `DamageType.GENERIC_KILL` so the damage also bypasses totems of undying.
   - Sites converted: wind shockwave, life heart-steal, darkness beam, gravity black hole, earth boulder, guardian beam, storm ability1 lightning, storm ability2 bolt sweep, gravity fall shockwave, vampire bleed tick, storm passive lightning on hit, mirror full-reflect, crimson fireball impact.
 - **Per-player passive toggle.** `/dagger togglepassive` (alias `togglepassives`) flips a flag in `PassiveToggleManager`. While disabled for a player, the plugin skips:
   - All `applyPassives` effects (permanent strength/speed/regen/etc.).
@@ -34,6 +34,12 @@ A Bukkit/Paper Minecraft server plugin that adds custom dagger items, each with 
   - Arachnid cobweb walking and wall-climbing tasks (both the BukkitRunnable scans and the `PlayerMoveEvent` handler).
   - On-hit / on-damage triggers in `DaggerListener`: vampire backstab + bleed, frost slow chance, storm lightning on hit, mirror copy effects, void backstab, void teleport (gated by the **target's** flag), guardian low-HP scaling, wind no-fall, gravity fall reduction + shockwave, ghost dodge, lucky totem save, toxic poison immunity, and midas gold drop on kill.
   - Active abilities (e.g. wind ability fall immunity, vampire heal during ability1, mirror full-reflect during ability1, guardian beam cancel) are **not** gated — only passive behaviors are.
+- **Action bar** (`ActionBarManager`) shows both A1 and A2 cooldowns when a dagger is held. Daggers without a second ability (`LUCKY`, `ARACHNID`, `VAMPIRE`, `CHANCE`) only show A1.
+- **Chance ability1** transforms the Chance Dagger into a random other dagger for the configured duration, then restores a fresh Chance Dagger to the original slot (or the player's inventory / floor if the slot is occupied).
+- **Void ability2** saves a return location and grants invisibility for the return window — but does **not** grant flight. Flight previously leaked into permanent flight for OPs; that path was removed.
+- **Ghost ability2** uses spectator gamemode internally (the only Bukkit-supported way to noclip through blocks). Flight speed is slowed to `0.025`, dust + soul + end-rod particles trail the player, and `DaggerListener#onGhostTeleport` cancels any `PlayerTeleportEvent` with cause `SPECTATE` so the player cannot teleport to other entities while in ghost form. Previous fly speed and gamemode are restored on expiry.
+- **Titan abilities** both last 8 seconds: ability1 grow-target (`daggers.titan.ability1.grow-duration-seconds`) and ability2 self-shrink (`daggers.titan.ability2.duration-seconds`).
+- **Midas ability2** snapshots the player's (and trusted nearby allies') armor, upgrades it to Netherite for `daggers.midas.ability2.duration-seconds` (default 5s), then restores the original pieces. Only slots whose current item is the Netherite equivalent of the original are restored, so manually swapped armor isn't clobbered.
 
 ## Build & Run
 

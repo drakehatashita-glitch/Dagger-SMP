@@ -76,6 +76,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
@@ -244,7 +245,7 @@ implements Listener {
         if (p.hasMetadata("dagger_titan_grow_next") && target instanceof Player) {
             Player titanTp = (Player)target;
             p.removeMetadata("dagger_titan_grow_next", (Plugin)this.plugin);
-            this.applyScale(titanTp, this.plugin.getConfig().getDouble("daggers.titan.ability1.grow-scale", 2.5), (int)(this.plugin.getConfig().getDouble("daggers.titan.ability1.grow-duration-seconds", 5.0) * 20.0));
+            this.applyScale(titanTp, this.plugin.getConfig().getDouble("daggers.titan.ability1.grow-scale", 2.5), (int)(this.plugin.getConfig().getDouble("daggers.titan.ability1.grow-duration-seconds", 8.0) * 20.0));
             titanTp.sendMessage("\u00a7cYou were enlarged by " + p.getName() + "!");
         }
         if (p.hasMetadata("dagger_vampire_heal") && target instanceof Player) {
@@ -693,6 +694,16 @@ implements Listener {
             return;
         }
         e.getDrops().add(new ItemStack(Material.GOLD_INGOT, amount));
+    }
+
+    @EventHandler(ignoreCancelled=true)
+    public void onGhostTeleport(PlayerTeleportEvent e) {
+        if (e.getCause() != PlayerTeleportEvent.TeleportCause.SPECTATE) {
+            return;
+        }
+        if (this.plugin.getAbilityManager().isInGhostForm(e.getPlayer().getUniqueId())) {
+            e.setCancelled(true);
+        }
     }
 }
 

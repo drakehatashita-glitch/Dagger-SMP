@@ -18,7 +18,7 @@ A Bukkit/Paper Minecraft server plugin that adds custom dagger items, each with 
       - other managers handle cooldowns, trust relationships, void state, craft limits, action bars, and recipes.
     - `listeners/DaggerListener.java` — global event handler (PvP hits, fall damage, death drops, fireball impacts, arachnid web movement, recipe GUI, etc.).
     - `commands/DaggerCommand.java` — `/dagger` subcommands: `give`, `list`, `togglecontrols`, **`togglepassive`**, `recipe`, `cooldown`, `reload`.
-    - **`util/DamageHelper.java`** — `dealExact(LivingEntity, double, Entity)` deals exact damage that bypasses armor, enchantments, resistance, **and totems of undying**. Uses `DamageSource.builder(DamageType.GENERIC_KILL).withDirectEntity/withCausingEntity` (the Vanilla "killed" type, which has `bypassesInvulnerability`).
+    - **`util/DamageHelper.java`** — `dealExact(LivingEntity, double, Entity)` deals **exactly** the configured damage to the target — armor, enchantments, resistance, absorption, totems of undying, and i-frames are all ignored. Implementation: first calls `LivingEntity#damage(amount, DamageSource(GENERIC_KILL).withDirectEntity/withCausingEntity)` (after `setNoDamageTicks(0)`) so other plugins still see a damage event with proper attribution and the hurt animation/sound play. Then, if the resulting health drop is less than `amount` (e.g. armor or a totem absorbed some), the remainder is applied directly via `setHealth(...)` so the configured value lands exactly.
   - `src/main/resources/`
     - `plugin.yml` — declares the `dagger`, `trust`, `untrust`, `ability1`, `ability2` commands.
     - `config.yml` — every cooldown, duration, multiplier, chance, and **damage value** for every passive/ability.

@@ -1,0 +1,50 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "Wabn5EF4ayfNNDzrAqObA"
+uri = "file://.local/preview-textures/storm.png"
+type = "image"
+title = "Storm Dagger"
+
+[[outputs]]
+id = "ruXGYGQ8F6WRCIe4z2tGZ"
+uri = "file://.local/preview-textures/crimson.png"
+type = "image"
+title = "Crimson Dagger"
+
+[[outputs]]
+id = "qqkUhu6GDKyD6eKF8TDbN"
+uri = "file://.local/preview-textures/void.png"
+type = "image"
+title = "Void Dagger"
+
+[[outputs]]
+id = "aGvnf4xP16MYh4mZDJVAP"
+uri = "file://.local/preview-textures/midas.png"
+type = "image"
+title = "Midas Dagger"
+
+[[outputs]]
+id = "QhtvO0uPiGudDaAhmeuvf"
+uri = "file://.local/preview-textures/frost.png"
+type = "image"
+title = "Frost Dagger"
+
+[[outputs]]
+id = "6K_9s5fI-Y5HidpaDblMD"
+uri = "file://.local/preview-textures/vampire.png"
+type = "image"
+title = "Vampire Dagger"
+
+[[outputs]]
+id = "f_O9-j1t0IBMz5EUdCESf"
+uri = "file://.local/preview-textures/guardian.png"
+type = "image"
+title = "Guardian Dagger"
+
+[[outputs]]
+id = "uxw4hH_Ikf7LFiMZ_bBNS"
+uri = "file://.local/preview-textures/ghost.png"
+type = "image"
+title = "Ghost Dagger"
